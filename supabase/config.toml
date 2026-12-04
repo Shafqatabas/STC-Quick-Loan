@@ -1,0 +1,7 @@
+project_id = "bddqckziqdebconrnqev"
+
+[functions.submit-loan]
+verify_jwt = false
+
+[functions.admin-applications]
+verify_jwt = false

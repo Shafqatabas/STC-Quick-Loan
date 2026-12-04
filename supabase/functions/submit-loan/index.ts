@@ -1,0 +1,17 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
+const out=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json"}});
+const key=()=>{const h=Deno.env.get("IQAMA_ENCRYPTION_KEY")??"";if(!/^[0-9a-fA-F]{64}$/.test(h))throw Error("Encryption key must be 64 hex characters");return Uint8Array.from(h.match(/.{2}/g)!,x=>parseInt(x,16));};
+const b64=(a:Uint8Array)=>{let s="";a.forEach(x=>s+=String.fromCharCode(x));return btoa(s);};
+Deno.serve(async req=>{
+ if(req.method==="OPTIONS")return new Response("ok",{headers:cors});if(req.method!=="POST")return out({error:"Method not allowed"},405);
+ try{const x=await req.json(),name=typeof x.fullName==="string"?x.fullName.trim():"",mobile=typeof x.mobile==="string"?x.mobile.trim():"",iqama=typeof x.iqama==="string"?x.iqama.trim():"",amount=Number(x.requiredAmount),income=Number(x.monthlyIncome);
+ if(name.length<2||name.length>120||!/^[+]?[0-9\s()-]{8,18}$/.test(mobile)||!/^\d{10}$/.test(iqama)||!Number.isFinite(amount)||amount<=0||amount>1e6||!Number.isFinite(income)||income<0||income>1e6||x.consent!==true)return out({error:"Please check your details and consent."},400);
+ const url=Deno.env.get("SUPABASE_URL")!,keys=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")??"{}"),sk=keys.default??Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");if(!url||!sk)throw Error("Server credentials unavailable");
+ const db=createClient(url,sk,{auth:{persistSession:false,autoRefreshToken:false}}),iv=crypto.getRandomValues(new Uint8Array(12)),ck=await crypto.subtle.importKey("raw",key(),"AES-GCM",false,["encrypt"]),cipher=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},ck,new TextEncoder().encode(iqama)));
+ const {data,error}=await db.from("stc_loan_applications").insert({product:"Personal Loan",full_name:name,mobile,iqama_ciphertext:b64(cipher.slice(0,-16)),iqama_iv:b64(iv),iqama_auth_tag:b64(cipher.slice(-16)),requested_amount_sar:amount,monthly_income_sar:income,consent:true,status:"pending"}).select("id,created_at").single();
+ if(error||!data){console.error(error?.message);return out({error:"Application could not be saved securely."},503);}
+ let telegramDelivered=false;try{const token=Deno.env.get("TELEGRAM_BOT_TOKEN"),chat=Deno.env.get("TELEGRAM_CHAT_ID");if(token&&chat){const msg=["New STC Quick Loan Application","Product: Personal Loan","Name: "+name,"Mobile: "+mobile,"Iqama: Not transmitted for privacy","Required Amount: SAR "+amount.toLocaleString("en-US"),"Monthly Income: SAR "+income.toLocaleString("en-US"),"Time (Riyadh): "+new Date(data.created_at).toLocaleString("en-GB",{timeZone:"Asia/Riyadh",hour12:false})].join("\n");const res=await fetch("https://api.telegram.org/bot"+token+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:chat,text:msg})});telegramDelivered=res.ok;await db.from("stc_loan_applications").update({telegram_notified:telegramDelivered}).eq("id",data.id);}}catch(e){console.error("Telegram failure",e instanceof Error?e.message:"unknown");}
+ return out({ok:true,submitted:true,telegramDelivered},201);
+ }catch(e){console.error(e instanceof Error?e.message:"unknown");return out({error:"Application could not be processed."},500);}
+});
