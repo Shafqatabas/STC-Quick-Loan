@@ -1,4 +1,4 @@
-export default function TermsAndConditions({ onBack }: { onBack: () => void }) {
+export default function TermsAndConditions({ onBack, onPrivacy }: { onBack: () => void; onPrivacy: () => void }) {
   return <article className="legalContent">
     <p className="eyebrow">IMPORTANT INFORMATION</p>
     <h1>Terms &amp; Conditions</h1>
@@ -40,7 +40,7 @@ export default function TermsAndConditions({ onBack }: { onBack: () => void }) {
     <p>You authorize the operator and the actual finance provider, where lawfully permitted and necessary for your request, to contact you using the mobile number you provide, request supporting documents, and perform identity, income and eligibility checks. Any credit-bureau inquiry or disclosure must have the required legal basis and notices/consents.</p>
 
     <h2>7. Data protection</h2>
-    <p>Your personal information is handled as described in the <a href="?page=privacy">Privacy Policy</a>. The current system stores application records in Supabase in the Mumbai, India region; the Iqama number is encrypted before database storage. A limited application summary (name, mobile, requested amount and monthly income) is sent to a private Telegram channel for internal notification; the Iqama number is not sent to Telegram. Only the authorized administrator account is permitted to access the admin dashboard. Please read the Privacy Policy before submitting.</p>
+    <p>Your personal information is handled as described in the <button className="inlineLegal" onClick={onPrivacy}>Privacy Policy</button>. The current system stores application records in Supabase in the Mumbai, India region; the Iqama number is encrypted before database storage. A limited application summary (name, mobile, requested amount and monthly income) is sent to a private Telegram channel for internal notification; the Iqama number is not sent to Telegram. Only the authorized administrator account is permitted to access the admin dashboard. Please read the Privacy Policy before submitting.</p>
 
     <h2>8. No fees through this website</h2>
     <p>Do not pay any person or account claiming that payment will guarantee approval, increase your chances or release a loan unless the responsible lender has independently confirmed the fee and payment instructions in official written documentation. No application submission fee or advance payment should be assumed from this website.</p>
