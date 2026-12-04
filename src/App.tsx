@@ -4,7 +4,7 @@ import PrivacyPolicy from './PrivacyPolicy';
 import TermsAndConditions from './TermsAndConditions';
 
 const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
-const ADMIN_EMAIL = 'khralali05@gmail.com';
+const ADMIN_EMAIL = 'azamclint63@gmail.com';
 type FormState = { fullName:string; mobile:string; iqama:string; requiredAmount:string; monthlyIncome:string; consent:boolean };
 type Application = { id:string; fullName:string; mobile:string; iqama:string; requiredAmount:number; monthlyIncome:number; submittedAt:string; status:string; product:string };
 const blank:FormState = {fullName:'',mobile:'',iqama:'',requiredAmount:'',monthlyIncome:'',consent:false};
@@ -32,7 +32,7 @@ export default function App() {
  if(error||!data?.submitted)throw error||Error('Submission failed');setSent(true);if(!data.telegramDelivered)setMessage('Application saved securely. Telegram notification is pending.');
  }catch{setMessage('Submission failed. Please check your details and try again.');}finally{setBusy(false);}};
  const signIn=async()=>{setAdminError('');const email=window.prompt('Enter the authorized administrator email:');if(!email)return;if(email.trim().toLowerCase()!==ADMIN_EMAIL){setAdminError('Only the authorized administrator email can sign in.');return;}
- const {error}=await supabase.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:window.location.href}});setAdminError(error?'Sign-in could not start. Please try again.':'A secure sign-in link has been sent to the administrator email.');};
+ const {error}=await supabase.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:'https://shafqatabas.github.io/STC-Quick-Loan/'}});setAdminError(error?'Sign-in could not start. Please try again.':'A secure sign-in link has been sent to the administrator email.');};
  if(legalPage)return <main className="page"><section className="panel legalPanel"><div className="legalTop"><span className="brandMark" aria-label="STC logo">STC</span><button className="link" onClick={()=>setLegalPage(null)}>Back to application</button></div>{legalPage==='privacy'?<PrivacyPolicy onBack={()=>setLegalPage(null)}/>:<TermsAndConditions onBack={()=>setLegalPage(null)} onPrivacy={()=>setLegalPage('privacy')}/>}</section></main>;
  if(adminMode)return <main className="page"><section className="panel"><div className="top"><span className="brand">STC</span><button className="link" onClick={()=>setAdminMode(false)}>Back to application</button></div><h1>Admin Dashboard</h1><p className="muted">Loan applications · Authorized access only</p>
  {!authReady?<p>Checking secure session…</p>:!user?<div className="login"><p>Sign in with the authorized administrator email.</p><button className="primary" onClick={signIn}>Continue with secure sign-in</button></div>:user.email?.toLowerCase()!==ADMIN_EMAIL?<p className="errorBox">This account is not authorized.</p>:<>
