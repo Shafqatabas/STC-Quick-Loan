@@ -31,7 +31,7 @@ export default function PrivacyPolicy({ onBack }: { onBack: () => void }) {
 
     <h2>5. Who can see your information?</h2>
     <ul>
-      <li><b>Authorized administrator:</b> the application’s restricted administrator account, currently limited in the system to khralali05@gmail.com, can access application records through the protected admin dashboard. The Iqama is decrypted only through the protected server function for this authorized view.</li>
+      <li><b>Authorized administrator:</b> the application’s restricted administrator account, currently limited in the system to azamclint63@gmail.com, can access application records through the protected admin dashboard. The Iqama is decrypted only through the protected server function for this authorized view.</li>
       <li><b>Private Telegram notification:</b> the configured private Telegram channel receives the applicant’s name, mobile number, requested amount and monthly income for notification/review. The Iqama number is not sent to Telegram.</li>
       <li><b>Service providers:</b> Supabase and Telegram process the information needed to provide their respective hosting, database, authentication, messaging and infrastructure services under their own terms and security practices.</li>
     </ul>
