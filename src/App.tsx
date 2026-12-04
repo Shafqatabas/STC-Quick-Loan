@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { createClient } from '@supabase/supabase-js';
+import PrivacyPolicy from './PrivacyPolicy';
+import TermsAndConditions from './TermsAndConditions';
 
 const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
 const ADMIN_EMAIL = 'khralali05@gmail.com';
@@ -9,6 +11,7 @@ const blank:FormState = {fullName:'',mobile:'',iqama:'',requiredAmount:'',monthl
 
 export default function App() {
  const [form,setForm]=useState<FormState>(blank),[busy,setBusy]=useState(false),[sent,setSent]=useState(false),[message,setMessage]=useState('');
+ const [legalPage,setLegalPage]=useState<'privacy'|'terms'|null>(null);
  const [errors,setErrors]=useState<Record<string,string>>({}),[adminMode,setAdminMode]=useState(false),[user,setUser]=useState<{email?:string}|null>(null);
  const [authReady,setAuthReady]=useState(false),[apps,setApps]=useState<Application[]>([]),[adminBusy,setAdminBusy]=useState(false),[adminError,setAdminError]=useState('');
  useEffect(()=>{supabase.auth.getSession().then(({data})=>{setUser(data.session?.user?{email:data.session.user.email}:null);setAuthReady(true);});
@@ -30,6 +33,7 @@ export default function App() {
  }catch{setMessage('Submission failed. Please check your details and try again.');}finally{setBusy(false);}};
  const signIn=async()=>{setAdminError('');const email=window.prompt('Enter the authorized administrator email:');if(!email)return;if(email.trim().toLowerCase()!==ADMIN_EMAIL){setAdminError('Only the authorized administrator email can sign in.');return;}
  const {error}=await supabase.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:window.location.href}});setAdminError(error?'Sign-in could not start. Please try again.':'A secure sign-in link has been sent to the administrator email.');};
+ if(legalPage)return <main className="page"><section className="panel legalPanel"><div className="legalTop"><span className="brandMark">STC</span><button className="link" onClick={()=>setLegalPage(null)}>Back to application</button></div>{legalPage==='privacy'?<PrivacyPolicy onBack={()=>setLegalPage(null)}/>:<TermsAndConditions onBack={()=>setLegalPage(null)} onPrivacy={()=>setLegalPage('privacy')}/>}</section></main>;
  if(adminMode)return <main className="page"><section className="panel"><div className="top"><span className="brand">STC</span><button className="link" onClick={()=>setAdminMode(false)}>Back to application</button></div><h1>Admin Dashboard</h1><p className="muted">Loan applications · Authorized access only</p>
  {!authReady?<p>Checking secure session…</p>:!user?<div className="login"><p>Sign in with the authorized administrator email.</p><button className="primary" onClick={signIn}>Continue with secure sign-in</button></div>:user.email?.toLowerCase()!==ADMIN_EMAIL?<p className="errorBox">This account is not authorized.</p>:<>
  <div className="toolbar"><b>{apps.length} loaded applications</b><button className="link" onClick={()=>void load()}>Refresh</button><button className="link" onClick={async()=>{await supabase.auth.signOut();setApps([]);}}>Sign out</button></div>
@@ -38,7 +42,7 @@ export default function App() {
  <p className="privacy">Iqama is decrypted only for this authenticated administrator view. Do not share applicant identity details.</p></>}
  </section></main>;
  if(sent)return <main className="page"><section className="panel success"><div className="check">✓</div><h1>Application submitted</h1><p>Your application has been securely saved for the STC team.</p>{message&&<p className="info">{message}</p>}<button className="primary" onClick={()=>{setForm(blank);setSent(false);setErrors({});setMessage('');}}>Submit another application</button></section></main>;
- return <main className="page"><section className="panel"><div className="top"><span className="brand">STC</span><button className="link" onClick={()=>{setAdminMode(true);setAdminError('');}}>Admin</button></div><h1>Quick Loan Application</h1><p className="muted rate">Indicative interest rate: 2% yearly. Final eligibility and terms are subject to review and approval.</p>
+ return <main className="page"><section className="panel"><header className="siteHeader"><div className="brandGroup"><span className="brandMark">STC</span><span className="brandText"><b>Quick Loan</b><small>APPLICATION PORTAL</small></span></div><div className="headerActions"><button className="headerLink" onClick={()=>setLegalPage('privacy')}>Privacy</button><button className="headerLink" onClick={()=>setLegalPage('terms')}>Terms</button><button className="adminButton" onClick={()=>{setAdminMode(true);setAdminError('');}}>Admin <span>↗</span></button></div></header><section className="formIntro"><div className="introEyebrow"><span className="liveDot"></span> SECURE APPLICATION</div><h1>Personal Loan Application</h1><p className="muted rate">Complete the form below to request a review. Submitting an application does not guarantee approval.</p><div className="introMeta"><span>Indicative rate: <b>2% yearly*</b></span><span>•</span><span>All amounts in SAR</span></div></section>
  <form onSubmit={submit} noValidate><label>Product<input value="Personal Loan" readOnly/></label>
  <label>Full name <em>*</em><input value={form.fullName} onChange={e=>update('fullName',e.target.value)} placeholder="Enter your full name" autoComplete="name" maxLength={80}/>{errors.fullName&&<small className="fieldError">{errors.fullName}</small>}</label>
  <label>Mobile number <em>*</em><input value={form.mobile} onChange={e=>update('mobile',e.target.value)} placeholder="+966 5X XXX XXXX" inputMode="tel" maxLength={18}/>{errors.mobile&&<small className="fieldError">{errors.mobile}</small>}</label>
@@ -47,5 +51,5 @@ export default function App() {
  <label>Monthly income (SAR) <em>*</em><input type="number" min="1" max="1000000" value={form.monthlyIncome} onChange={e=>update('monthlyIncome',e.target.value)} placeholder="e.g. 5500"/>{errors.monthlyIncome&&<small className="fieldError">{errors.monthlyIncome}</small>}</label>
  <label className="consent"><input type="checkbox" checked={form.consent} onChange={e=>update('consent',e.target.checked)}/><span>I consent to secure storage of my application details, including my Iqama number, for review by authorized STC administrators. My name, mobile, requested amount and monthly income may also be sent to STC’s private Telegram channel. My Iqama is never sent to Telegram.</span></label>
  {errors.consent&&<small className="fieldError">{errors.consent}</small>}{message&&<p className="errorBox">{message}</p>}<button className="primary" disabled={busy}>{busy?'Submitting…':'Submit application'}</button></form>
- <p className="privacy">Application details are stored securely. Iqama is encrypted in the database and visible only to the authorized administrator.</p></section></main>;
+ <p className="privacy">Your Iqama is encrypted before database storage and is not sent to Telegram. Only the authorized administrator can access application records. Read our <button className="inlineLegal" onClick={()=>setLegalPage('privacy')}>Privacy Policy</button> and <button className="inlineLegal" onClick={()=>setLegalPage('terms')}>Terms &amp; Conditions</button>.</p><p className="disclaimer">*The displayed rate is indicative only. Final eligibility, rate, fees and repayment terms are determined by the responsible finance provider in its formal offer. Approval is not guaranteed.</p></section></main>;
 }
