@@ -19,3 +19,19 @@
 .adminAccess{border:0;background:transparent;color:#8b8296;font-size:11px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .legalPanel .legalTop{margin:0 -30px;padding:17px 24px;border-bottom:1px solid #e7e0f0}
 @media(max-width:520px){.siteHeader{margin:-23px -18px 20px;padding:15px 17px;border-radius:14px 14px 0 0}.legalPanel .legalTop{margin:0 -18px;padding:15px 17px}}
+
+/* Temporary STC monogram and application confirmation */
+.brandMark{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 43px;width:43px;height:40px;border:2px solid #fff;border-radius:11px 11px 11px 4px;background:linear-gradient(145deg,#fff 0%,#eee7f8 100%);color:#6335a8;font-size:13px;font-weight:900;letter-spacing:.5px;box-shadow:0 2px 8px rgba(35,18,60,.14)}
+.successBrand{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 20px}
+.successBrand .brandMark{background:#6335a8;color:#fff;border-color:#6335a8;box-shadow:0 5px 14px rgba(99,53,168,.2)}
+.successBrandText{font-size:11px;font-weight:900;letter-spacing:2px;color:#6335a8}
+.successLead{font-size:16px;line-height:1.6;color:#51475f}
+.successDetails{margin:24px 0;padding:20px;text-align:left;border:1px solid #e7e0f0;border-radius:13px;background:#fcfbfe}
+.successDetails h2{margin:0 0 16px;color:#251a35;font-size:18px}
+.successDetails ol{margin:0;padding-left:22px;display:grid;gap:16px}
+.successDetails li{padding-left:4px;color:#6335a8}
+.successDetails li b,.successDetails li span{display:block}
+.successDetails li b{color:#30243f;font-size:14px;margin-bottom:4px}
+.successDetails li span{color:#71677e;font-size:13px;line-height:1.55}
+.supportNote{margin:18px 0 0;padding:13px;border-radius:9px;background:#f4f1f9;color:#51475f;font-size:13px;line-height:1.6}
+@media(max-width:520px){.successDetails{padding:16px}.successDetails h2{font-size:17px}}
