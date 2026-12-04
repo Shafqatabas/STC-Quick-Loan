@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://stcsport.online/sitemap.xml
+Sitemap: https://shafqatabas.github.io/STC-Quick-Loan/sitemap.xml
