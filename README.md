@@ -4,7 +4,7 @@ React + Vite frontend hosted on GitHub Pages, with Supabase Auth, Database and E
 - GitHub: https://github.com/Shafqatabas/STC-Quick-Loan
 - Supabase: https://supabase.com/dashboard/project/bddqckziqdebconrnqev
 - Region: Mumbai (ap-south-1)
-- Authorized administrator: khralali05@gmail.com
+- Authorized administrator: azamclint63@gmail.com
 
 ## Local setup
 Install Node.js 22, copy .env.example to .env, then run npm install and npm run dev.
